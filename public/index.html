@@ -207,6 +207,18 @@ aside.summary h3{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em
 .sumtotal b{font-stretch:125%;font-weight:900;font-size:2rem;color:var(--roxo-claro);text-shadow:0 0 18px var(--roxo-glow);font-variant-numeric:tabular-nums}
 .sumnote{font-size:.8rem;color:var(--dim)}
 
+/* ---------- quem somos ---------- */
+.sobre{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:clamp(20px,4vw,60px);margin-top:56px;padding:clamp(22px,4vw,44px);background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(6px);scroll-margin-top:70px}
+.sobre::before{content:"";position:absolute;left:-1px;top:-1px;width:22px;height:22px;border-left:2px solid var(--roxo);border-top:2px solid var(--roxo)}
+.sobre::after{content:"";position:absolute;right:-1px;bottom:-1px;width:22px;height:22px;border-right:2px solid var(--roxo);border-bottom:2px solid var(--roxo)}
+.sobre .rot{color:var(--roxo-claro);margin-bottom:12px}
+.sobre h2 span{display:block;color:var(--roxo-claro);text-shadow:0 0 18px var(--roxo-glow)}
+.sobre-txt p{margin:0 0 16px;color:var(--dim);font-size:1.02rem;line-height:1.65}
+.sobre-txt p b{color:var(--ink);font-weight:600}
+.sobre-txt p:first-child{color:var(--ink);font-size:1.12rem}
+.sobre-txt .btn{margin-top:8px}
+@media (max-width:760px){.sobre{grid-template-columns:1fr}}
+
 /* ---------- dúvidas e fechamento ---------- */
 .faq{display:grid;gap:0;padding-block:40px 10px;max-width:820px;scroll-margin-top:70px}
 .faq h2{margin-bottom:18px}
@@ -405,6 +417,19 @@ details p{color:var(--dim);margin:10px 0 0}
       <div class="sumnote">Pagamento único via PIX. Sem mensalidade.</div>
     </aside>
   </div>
+
+  <section class="sobre" id="quem-somos" aria-labelledby="sobre-titulo">
+    <div>
+      <div class="mono rot">[ Quem somos ]</div>
+      <h2 id="sobre-titulo">Impulso<span>Seguidores</span></h2>
+    </div>
+    <div class="sobre-txt">
+      <p>Na <b>Impulso Seguidores</b>, a gente ajuda perfis e negócios a ganharem tração de verdade nas redes sociais sem complicação. Sabemos que um perfil com mais autoridade chama mais atenção, aumenta o alcance e abre portas para novas oportunidades e clientes — e o nosso trabalho é dar exatamente esse empurrão inicial com agilidade e transparência.</p>
+      <p>Aqui o processo é simples e pensado para quem não quer perder tempo: você escolhe o pacote, informa apenas o seu <b>@</b> ou link público e paga via <b>PIX</b> (QR Code ou copia e cola), sem mensalidades e sem burocracia. A gente <b>nunca pede a sua senha</b>, porque a segurança da sua conta vem sempre em primeiro lugar.</p>
+      <p>Assim que você envia o comprovante no WhatsApp, o pedido segue para liberação com <b>entrega rápida</b> e <b>atendimento humano de verdade</b>. Quer colocar o seu perfil em outro patamar? Escolha seu pacote, dê o impulso que falta e venha para o próximo nível com a gente.</p>
+      <a class="btn btn-main" href="#passo-pacote">Escolher meu pacote →</a>
+    </div>
+  </section>
 
   <div class="faq" id="duvidas">
     <h2>Dúvidas frequentes</h2>
