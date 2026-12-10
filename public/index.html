@@ -257,7 +257,7 @@ aside.summary h3{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em
 .etapas span{color:var(--dim);font-size:.95rem}
 @media (max-width:760px){.etapas{grid-template-columns:minmax(0,1fr)}.etapas li+li{border-left:0;border-top:1px solid var(--line)}}
 
-.closing .kicker{font-family:var(--f-mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ciano);font-weight:500;text-shadow:0 0 8px rgba(62,230,255,.5);font-stretch:100%;line-height:1.5}
+.kicker{position:relative;z-index:2;margin:0 0 14px;max-width:calc(100% - clamp(110px,14vw,180px));font-family:var(--f-mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ciano);font-weight:500;text-shadow:0 0 8px rgba(62,230,255,.5);font-stretch:100%;line-height:1.5}
 
 /* ---------- dúvidas e fechamento ---------- */
 .faq{display:grid;gap:0;padding-block:40px 10px;max-width:820px;scroll-margin-top:70px}
@@ -346,6 +346,7 @@ details p{color:var(--dim);margin:10px 0 0}
         </svg>
         <span class="badge1k">+1K</span>
       </div>
+      <div class="kicker">// Simples, direto e feito para levar o seu perfil para o próximo nível.</div>
       <h1 class="gigante" aria-label="Turbinamos suas redes. Próximo nível.">
         <span class="linha glitch" data-txt="Turbinamos" aria-hidden="true">Turbinamos</span>
         <span class="linha" data-txt="suas redes." aria-hidden="true">suas redes.</span>
@@ -502,7 +503,6 @@ details p{color:var(--dim);margin:10px 0 0}
   </div>
 
   <div class="closing">
-    <div class="kicker">// Simples, direto e feito para levar o seu perfil para o próximo nível.</div>
     <p>Mais seguidores.<span>Mais oportunidades.</span></p>
   </div>
 
