@@ -86,6 +86,10 @@ h1.gigante .linha:hover{background:var(--roxo);color:#000;text-shadow:none}
 .glitch{animation:tremor 6s infinite}
 @keyframes tremor{0%,93%,100%{transform:none;clip-path:none}94%{transform:translate(-4px,1px);clip-path:inset(10% 0 55% 0)}95%{transform:translate(5px,-2px);clip-path:inset(60% 0 8% 0)}96%{transform:translate(-2px,0);clip-path:none}}
 
+.redes{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.redes li{background:rgba(18,17,20,.85);border:1px solid var(--line);padding:9px 14px;color:var(--ink);transition:background .15s,color .15s,border-color .15s}
+.redes li:hover{background:var(--roxo);border-color:var(--roxo);color:#0b0010}
+.redes li:first-child{border-color:var(--roxo);color:var(--roxo-claro)}
 .slogan{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px;font-size:clamp(1.2rem,2.6vw,1.8rem);font-weight:600;font-style:italic}
 .slogan .verified{width:1.05em;height:1.05em;filter:drop-shadow(0 0 10px rgba(29,155,240,.7))}
 .lead{color:var(--dim);font-size:clamp(1rem,1.6vw,1.2rem);max-width:46ch;margin:10px 0 0}
@@ -288,6 +292,9 @@ details p{color:var(--dim);margin:10px 0 0}
         <span class="linha" data-txt="suas redes" aria-hidden="true">suas redes</span>
         <span class="linha glitch" data-txt="próximo nível" aria-hidden="true">próximo nível</span>
       </h1>
+      <ul class="redes mono" aria-label="Redes sociais">
+        <li>Instagram</li><li>TikTok</li><li>YouTube</li><li>Facebook</li><li>Kwai</li>
+      </ul>
       <div class="slogan">Dê um gás no seu perfil. <svg class="verified" viewBox="0 0 24 24" role="img" aria-label="verificado"><polygon points="12.00,1.00 14.41,3.02 17.50,2.47 18.58,5.42 21.53,6.50 20.98,9.59 23.00,12.00 20.98,14.41 21.53,17.50 18.58,18.58 17.50,21.53 14.41,20.98 12.00,23.00 9.59,20.98 6.50,21.53 5.42,18.58 2.47,17.50 3.02,14.41 1.00,12.00 3.02,9.59 2.47,6.50 5.42,5.42 6.50,2.47 9.59,3.02" fill="#1d9bf0" stroke="#1d9bf0" stroke-width="1.6" stroke-linejoin="round"/><path d="m7.6 12.3 3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <p class="lead">Escolha o pacote, informe seu @ e pague no PIX pelo QR code. Não pedimos sua senha do Instagram.</p>
     </div>
