@@ -219,6 +219,46 @@ aside.summary h3{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em
 .sobre-txt .btn{margin-top:8px}
 @media (max-width:760px){.sobre{grid-template-columns:1fr}}
 
+/* ---------- fragmentos do manifesto ---------- */
+.fita-wrap{overflow:hidden;margin:22px calc(var(--pad)*-1) 0;padding-block:14px}
+.fita{position:relative;margin:0 -30px;border-block:1px solid var(--line);background:rgba(10,8,14,.7);overflow:hidden;transform:rotate(-1.4deg);box-shadow:0 0 40px rgba(182,43,255,.12)}
+.fita-trilho{display:flex;width:max-content;animation:fita 26s linear infinite}
+.fita span{font-family:var(--f-wide);font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:clamp(1.3rem,3vw,2.2rem);padding:14px 0;white-space:nowrap}
+.fita span:nth-child(odd){color:transparent;-webkit-text-stroke:1px rgba(241,240,238,.75)}
+.fita span:nth-child(even){color:var(--roxo-claro);text-shadow:0 0 16px var(--roxo-glow)}
+.fita i{font-style:normal;color:var(--ciano);padding-inline:22px;font-size:1.2rem;align-self:center;text-shadow:0 0 10px rgba(62,230,255,.7)}
+@keyframes fita{to{transform:translateX(-50%)}}
+
+.manifesto{max-width:1000px;margin:10px 0 80px;scroll-margin-top:70px}
+.manifesto .rot{color:var(--ciano);margin-bottom:14px;text-shadow:0 0 8px rgba(62,230,255,.5)}
+.manifesto .rot::after{content:"_";animation:pisca 1s steps(1) infinite}
+@keyframes pisca{50%{opacity:0}}
+.manifesto p{margin:0;font-stretch:115%;font-weight:700;font-size:clamp(1.35rem,3.2vw,2.5rem);line-height:1.2;letter-spacing:-.01em}
+.manifesto em{font-style:normal}
+.manifesto .w{opacity:.14;transition:opacity .35s,color .35s,text-shadow .35s}
+.manifesto .w.on{opacity:1}
+.manifesto .w.hl.on{color:var(--roxo-claro);text-shadow:0 0 18px var(--roxo-glow)}
+
+.protocolo{margin:70px 0 0;scroll-margin-top:70px}
+.protocolo-topo{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.protocolo-topo .rot{color:var(--roxo-claro);margin-bottom:10px}
+.selos{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.selos li{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;border:1px solid rgba(62,230,255,.45);color:var(--ciano);background:rgba(62,230,255,.06);text-shadow:0 0 8px rgba(62,230,255,.5)}
+.selos li::before{content:"✓ "}
+.etapas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);list-style:none;margin:0;padding:0;counter-reset:e}
+.etapas li{position:relative;padding:26px 22px 24px;background:var(--panel);counter-increment:e;overflow:hidden}
+.etapas li+li{border-left:1px solid var(--line)}
+.etapas li::before{content:"0" counter(e);display:block;font-family:var(--f-wide);font-stretch:125%;font-weight:900;font-size:3.4rem;line-height:1;color:transparent;-webkit-text-stroke:1px var(--roxo);margin-bottom:14px;transition:color .3s,text-shadow .3s}
+.etapas li:hover::before{color:var(--roxo);text-shadow:0 0 24px var(--roxo-glow)}
+.etapas li::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:linear-gradient(90deg,var(--roxo),var(--ciano));transition:width .5s}
+.etapas li:hover::after,.etapas.on li::after{width:100%}
+.etapas.on li:nth-child(2)::after{transition-delay:.25s}.etapas.on li:nth-child(3)::after{transition-delay:.5s}
+.etapas b{display:block;font-family:var(--f-mono);font-size:.86rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.etapas span{color:var(--dim);font-size:.95rem}
+@media (max-width:760px){.etapas{grid-template-columns:minmax(0,1fr)}.etapas li+li{border-left:0;border-top:1px solid var(--line)}}
+
+.closing .kicker{font-family:var(--f-mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ciano);font-weight:500;text-shadow:0 0 8px rgba(62,230,255,.5);font-stretch:100%;line-height:1.5}
+
 /* ---------- dúvidas e fechamento ---------- */
 .faq{display:grid;gap:0;padding-block:40px 10px;max-width:820px;scroll-margin-top:70px}
 .faq h2{margin-bottom:18px}
@@ -325,6 +365,8 @@ details p{color:var(--dim);margin:10px 0 0}
     </div>
   </header>
 
+  <div class="fita-wrap" aria-hidden="true"><div class="fita"><div class="fita-trilho"><span>Alcance</span><i>✦</i><span>Autoridade</span><i>✦</i><span>Oportunidades</span><i>✦</i><span>Segurança</span><i>✦</i><span>Rapidez</span><i>✦</i><span>PIX na hora</span><i>✦</i><span>Sem mensalidade</span><i>✦</i><span>Sem senha</span><i>✦</i><span>Alcance</span><i>✦</i><span>Autoridade</span><i>✦</i><span>Oportunidades</span><i>✦</i><span>Segurança</span><i>✦</i><span>Rapidez</span><i>✦</i><span>PIX na hora</span><i>✦</i><span>Sem mensalidade</span><i>✦</i><span>Sem senha</span><i>✦</i></div></div></div>
+
   <section class="oferta" aria-label="Oferta principal">
     <div>
       <div class="mono rot">[ Oferta em destaque ]</div>
@@ -348,6 +390,11 @@ details p{color:var(--dim);margin:10px 0 0}
     <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Entrega rápida</div>
     <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 20v-5M10 20v-8M15 20v-6M20 20V9"/><path d="M4 11 10 6l4 3 6-6M16 3h4v4"/></svg>Mais engajamento</div>
   </div>
+
+  <section class="manifesto" aria-label="Sobre a Impulso Seguidores">
+    <div class="mono rot">&gt; impulso.exe</div>
+    <p class="revela">A Impulso Seguidores é o atalho inteligente para quem quer ganhar mais <em class="hl">alcance,</em> <em class="hl">autoridade</em> e <em class="hl">oportunidades</em> nas redes sociais — com <em class="hl">segurança</em> e <em class="hl">rapidez.</em></p>
+  </section>
 
   <div class="grid">
     <main>
@@ -418,6 +465,23 @@ details p{color:var(--dim);margin:10px 0 0}
     </aside>
   </div>
 
+  <section class="protocolo" aria-labelledby="proto-titulo">
+    <div class="protocolo-topo">
+      <div>
+        <div class="mono rot">[ Protocolo de impulso ]</div>
+        <h2 id="proto-titulo">Três passos.<br>Zero enrolação.</h2>
+      </div>
+      <ul class="selos" aria-label="Garantias">
+        <li>Pagamento único via PIX</li><li>Sem mensalidade</li><li>Sem pedir sua senha</li>
+      </ul>
+    </div>
+    <ol class="etapas">
+      <li><b>Escolha o pacote</b><span>Do teste rápido ao salto grande: você decide o tamanho do impulso.</span></li>
+      <li><b>Informe seu @</b><span>Só o perfil público. Nada de login, nada de senha.</span></li>
+      <li><b>Fale direto no WhatsApp</b><span>Envie o comprovante e a gente libera o seu impulso.</span></li>
+    </ol>
+  </section>
+
   <section class="sobre" id="quem-somos" aria-labelledby="sobre-titulo">
     <div>
       <div class="mono rot">[ Quem somos ]</div>
@@ -439,6 +503,7 @@ details p{color:var(--dim);margin:10px 0 0}
   </div>
 
   <div class="closing">
+    <div class="kicker">// Simples, direto e feito para levar o seu perfil para o próximo nível.</div>
     <p>Turbinamos suas redes.<span>Próximo nível.</span></p>
   </div>
 
@@ -666,5 +731,36 @@ function pegarSid(){
 })();
 </script>
 
+<script>
+(function(){
+  var reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll(".revela").forEach(function(p){
+    var out=[];
+    p.childNodes.forEach(function(n){
+      if(n.nodeType===3){n.textContent.split(/(\s+)/).forEach(function(t){ if(t.trim()) out.push('<span class="w">'+t+'</span>'); else if(t) out.push(t); });}
+      else {n.textContent.split(/(\s+)/).forEach(function(t){ if(t.trim()) out.push('<span class="w hl">'+t+'</span>'); else if(t) out.push(t); });}
+    });
+    p.innerHTML=out.join("");
+  });
+  function ligarPalavras(p){
+    var ws=p.querySelectorAll(".w");
+    if(reduz){ws.forEach(function(w){w.classList.add("on")});return;}
+    ws.forEach(function(w,i){setTimeout(function(){w.classList.add("on")},i*70)});
+  }
+  if(!("IntersectionObserver" in window)){
+    document.querySelectorAll(".revela").forEach(ligarPalavras);
+    document.querySelectorAll(".etapas").forEach(function(e){e.classList.add("on")});
+    return;
+  }
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting) return;
+      if(e.target.classList.contains("revela")) ligarPalavras(e.target); else e.target.classList.add("on");
+      io.unobserve(e.target);
+    });
+  },{threshold:.35});
+  document.querySelectorAll(".revela,.etapas").forEach(function(el){io.observe(el)});
+})();
+</script>
 </body>
 </html>
