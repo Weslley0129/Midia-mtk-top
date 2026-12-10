@@ -77,9 +77,9 @@ a{color:inherit}
 
 .palco{position:relative;display:grid;align-content:center;perspective:1100px}
 h1.gigante{margin:0;font-family:var(--f-wide);font-stretch:125%;font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:-.01em;
-  font-size:clamp(2.5rem,9.6vw,8.6rem);transform:rotateY(-9deg) rotateX(4deg) skewY(-2deg);transform-origin:40% 50%;
+  font-size:clamp(2.1rem,7.4vw,6.6rem);transform:rotateY(-9deg) rotateX(4deg) skewY(-2deg);transform-origin:40% 50%;
   text-shadow:-2px 0 rgba(62,230,255,.55),2px 0 var(--roxo-glow),0 0 28px rgba(255,255,255,.35),0 0 60px var(--roxo-glow)}
-h1.gigante .linha{display:block;width:max-content;max-width:100%;transition:background .12s,color .12s}
+h1.gigante .linha{display:block;width:max-content;max-width:100%;overflow-wrap:anywhere;transition:background .12s,color .12s}
 h1.gigante .linha:nth-child(2){margin-left:clamp(0px,8vw,140px)}
 h1.gigante .linha:nth-child(3){margin-left:clamp(0px,3vw,48px);color:var(--roxo-claro);text-shadow:0 0 18px var(--roxo-glow),0 0 50px var(--roxo-glow),2px 0 rgba(62,230,255,.4)}
 h1.gigante .linha:hover{background:var(--roxo);color:#000;text-shadow:none}
@@ -91,7 +91,7 @@ h1.gigante .linha:hover{background:var(--roxo);color:#000;text-shadow:none}
 .lead{color:var(--dim);font-size:clamp(1rem,1.6vw,1.2rem);max-width:46ch;margin:10px 0 0}
 
 /* mira (alvo em versão holográfica) */
-.mira{position:absolute;right:3%;bottom:-4%;width:clamp(120px,19vw,230px);aspect-ratio:1;pointer-events:none}
+.mira{position:absolute;right:2%;top:-4%;width:clamp(110px,14vw,180px);aspect-ratio:1;pointer-events:none}
 .mira svg{width:100%;height:100%;overflow:visible}
 .mira .gira{transform-origin:100px 100px;animation:gira 14s linear infinite}
 .mira .gira2{transform-origin:100px 100px;animation:gira 9s linear infinite reverse}
@@ -283,10 +283,10 @@ details p{color:var(--dim);margin:10px 0 0}
         </svg>
         <span class="badge1k">+1K</span>
       </div>
-      <h1 class="gigante" aria-label="Seu Instagram no próximo nível">
-        <span class="linha glitch" data-txt="Seu Instagram" aria-hidden="true">Seu Instagram</span>
-        <span class="linha" data-txt="no próximo" aria-hidden="true">no próximo</span>
-        <span class="linha glitch" data-txt="nível" aria-hidden="true">nível</span>
+      <h1 class="gigante" aria-label="Turbinamos suas redes sociais e levamos ao próximo nível">
+        <span class="linha glitch" data-txt="Turbinamos" aria-hidden="true">Turbinamos</span>
+        <span class="linha" data-txt="suas redes" aria-hidden="true">suas redes</span>
+        <span class="linha glitch" data-txt="próximo nível" aria-hidden="true">próximo nível</span>
       </h1>
       <div class="slogan">Dê um gás no seu perfil. <svg class="verified" viewBox="0 0 24 24" role="img" aria-label="verificado"><polygon points="12.00,1.00 14.41,3.02 17.50,2.47 18.58,5.42 21.53,6.50 20.98,9.59 23.00,12.00 20.98,14.41 21.53,17.50 18.58,18.58 17.50,21.53 14.41,20.98 12.00,23.00 9.59,20.98 6.50,21.53 5.42,18.58 2.47,17.50 3.02,14.41 1.00,12.00 3.02,9.59 2.47,6.50 5.42,5.42 6.50,2.47 9.59,3.02" fill="#1d9bf0" stroke="#1d9bf0" stroke-width="1.6" stroke-linejoin="round"/><path d="m7.6 12.3 3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <p class="lead">Escolha o pacote, informe seu @ e pague no PIX pelo QR code. Não pedimos sua senha do Instagram.</p>
