@@ -77,11 +77,12 @@ a{color:inherit}
 
 .palco{position:relative;display:grid;align-content:center;perspective:1100px}
 h1.gigante{margin:0;font-family:var(--f-wide);font-stretch:125%;font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:-.01em;
-  font-size:clamp(2.1rem,7.4vw,6.6rem);transform:rotateY(-9deg) rotateX(4deg) skewY(-2deg);transform-origin:40% 50%;
+  font-size:clamp(2rem,6.8vw,6rem);transform:rotateY(-9deg) rotateX(4deg) skewY(-2deg);transform-origin:40% 50%;
   text-shadow:-2px 0 rgba(62,230,255,.55),2px 0 var(--roxo-glow),0 0 28px rgba(255,255,255,.35),0 0 60px var(--roxo-glow)}
 h1.gigante .linha{display:block;width:max-content;max-width:100%;overflow-wrap:anywhere;transition:background .12s,color .12s}
 h1.gigante .linha:nth-child(2){margin-left:clamp(0px,8vw,140px)}
-h1.gigante .linha:nth-child(3){margin-left:clamp(0px,3vw,48px);color:var(--roxo-claro);text-shadow:0 0 18px var(--roxo-glow),0 0 50px var(--roxo-glow),2px 0 rgba(62,230,255,.4)}
+h1.gigante .linha:nth-child(4){margin-left:clamp(0px,3vw,48px);color:var(--roxo-claro);text-shadow:0 0 18px var(--roxo-glow),0 0 50px var(--roxo-glow),2px 0 rgba(62,230,255,.4)}
+h1.gigante .linha:nth-child(3){color:var(--roxo-claro);text-shadow:0 0 18px var(--roxo-glow),0 0 50px var(--roxo-glow),2px 0 rgba(62,230,255,.4)}
 h1.gigante .linha:hover{background:var(--roxo);color:#000;text-shadow:none}
 .glitch{animation:tremor 6s infinite}
 @keyframes tremor{0%,93%,100%{transform:none;clip-path:none}94%{transform:translate(-4px,1px);clip-path:inset(10% 0 55% 0)}95%{transform:translate(5px,-2px);clip-path:inset(60% 0 8% 0)}96%{transform:translate(-2px,0);clip-path:none}}
@@ -287,10 +288,11 @@ details p{color:var(--dim);margin:10px 0 0}
         </svg>
         <span class="badge1k">+1K</span>
       </div>
-      <h1 class="gigante" aria-label="Turbinamos suas redes sociais e levamos ao próximo nível">
-        <span class="linha glitch" data-txt="Turbinamos" aria-hidden="true">Turbinamos</span>
-        <span class="linha" data-txt="suas redes" aria-hidden="true">suas redes</span>
-        <span class="linha glitch" data-txt="próximo nível" aria-hidden="true">próximo nível</span>
+      <h1 class="gigante" aria-label="Mais seguidores. Mais oportunidades.">
+        <span class="linha glitch" data-txt="Mais" aria-hidden="true">Mais</span>
+        <span class="linha" data-txt="seguidores." aria-hidden="true">seguidores.</span>
+        <span class="linha glitch" data-txt="Mais" aria-hidden="true">Mais</span>
+        <span class="linha" data-txt="oportunidades." aria-hidden="true">oportunidades.</span>
       </h1>
       <ul class="redes mono" aria-label="Redes sociais">
         <li>Instagram</li><li>TikTok</li><li>YouTube</li><li>Facebook</li><li>Kwai</li>
@@ -406,7 +408,7 @@ details p{color:var(--dim);margin:10px 0 0}
   </div>
 
   <div class="closing">
-    <p>Mais seguidores.<span>Mais oportunidades.</span></p>
+    <p>Turbinamos suas redes.<span>Próximo nível.</span></p>
   </div>
 
   <footer class="rodape mono"><span>Impulso Seguidores</span><span>Atendimento pelo WhatsApp</span></footer>
