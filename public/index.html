@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;100,600;125,700;125,800;125,900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* Layout: palco negro com nuvem de partículas; rótulos mono nos cantos (grade de 4 colunas no topo e no rodapé),
    tipografia larga gigante com brilho e aberração cromática; roxo neon como cor de destaque */
@@ -290,6 +290,18 @@ details p{color:var(--dim);margin:10px 0 0}
 @media (pointer:fine){.cursor,.cursor-ponto{display:block}body,a,button,summary,.pack{cursor:none}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* ---------- desempenho: menos repintura durante a rolagem ---------- */
+:root{--panel:rgba(16,15,19,.9)}
+.pack,.pay,aside.summary,.sobre{backdrop-filter:none;-webkit-backdrop-filter:none}
+.fita-trilho{will-change:transform}
+.pausa .fita-trilho,.pausa .gira,.pausa .gira2,.pausa #arrow,.pausa #rings,.pausa .badge1k,.pausa .glitch,.pausa .manifesto .rot::after{animation-play-state:paused}
+.protocolo,.sobre,.faq,.rodape{content-visibility:auto;contain-intrinsic-size:auto 640px}
+.grao{animation:none;inset:0}
+@media (max-width:760px),(pointer:coarse){
+  .redes li,.etapas li::before{transition:none}
+  h1.gigante .linha{text-shadow:0 0 14px var(--roxo-glow)}
+}
 </style>
 </head>
 <body>
@@ -519,41 +531,72 @@ details p{color:var(--dim);margin:10px 0 0}
 (function(){
   const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* Nuvem de partículas 3D (canvas 2D) */
-  const cv = document.getElementById("nuvem"), ctx = cv.getContext("2d");
-  let W=0,H=0,dpr=1, pts=[], mx=0, my=0, ang=0, rodando=true;
-  const N = matchMedia("(max-width:760px)").matches ? 1600 : 4200;
+  /* Nuvem de partículas 3D (canvas 2D) — otimizada: cores agrupadas, sem strings por partícula,
+     menos pontos e quadros no celular, quadro reduzido durante a rolagem e pausa com a aba oculta */
+  const cv = document.getElementById("nuvem"), ctx = cv.getContext("2d", {alpha:true});
+  const movel = matchMedia("(max-width:760px), (pointer:coarse)").matches;
+  let W=0,H=0,dpr=1, mx=0, my=0, ang=0, rodando=true, rolando=0, ultimo=0, raf=0;
+  const N = movel ? 1000 : 2200;
+  const CORES = ["241,240,238","182,43,255","62,230,255","214,139,255"];
+  const grupos = CORES.map(()=>[]);
   function gauss(){ return (Math.random()+Math.random()+Math.random()+Math.random()-2)/2; }
   for(let i=0;i<N;i++){
-    const nucleo = Math.random()<.72;
-    const s = nucleo ? 1 : 2.6;
-    const r = Math.random();
-    pts.push({ x:gauss()*1.15*s, y:gauss()*.42*s, z:gauss()*.8*s,
-      c: r<.12 ? "182,43,255" : r<.16 ? "62,230,255" : r<.2 ? "214,139,255" : "241,240,238",
-      a: .35+Math.random()*.65, t: Math.random()*6.28 });
+    const s = Math.random()<.72 ? 1 : 2.6, r = Math.random();
+    const g = r<.12 ? 1 : r<.16 ? 2 : r<.2 ? 3 : 0;
+    grupos[g].push({ x:gauss()*1.15*s, y:gauss()*.42*s, z:gauss()*.8*s, a:.35+Math.random()*.65, t:Math.random()*6.28 });
   }
-  function tam(){ dpr=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
-  tam(); addEventListener("resize", tam);
-  addEventListener("pointermove", e=>{ mx=(e.clientX/W-.5); my=(e.clientY/H-.5); }, {passive:true});
+  const estilos = CORES.map(c=>"rgb("+c+")");
+  function tam(){
+    dpr = Math.min(movel?1:1.25, devicePixelRatio||1);
+    W=innerWidth; H=innerHeight; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(reduz) quadro(0);
+  }
+  let rz; addEventListener("resize", ()=>{ clearTimeout(rz); rz=setTimeout(tam,150); }, {passive:true});
+  tam();
+  if(!movel) addEventListener("pointermove", e=>{ mx=(e.clientX/W-.5); my=(e.clientY/H-.5); }, {passive:true});
+  addEventListener("scroll", ()=>{ rolando=performance.now(); }, {passive:true});
   function quadro(t){
-    ctx.clearRect(0,0,W,H); ctx.globalCompositeOperation="lighter";
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1; ctx.clearRect(0,0,W,H);
+    if(!movel) ctx.globalCompositeOperation="lighter";
     const esc = Math.min(W,H)*.42, cx=W*.52, cy=H*.42 - Math.min(scrollY*.25, H*.3);
     const ca=Math.cos(ang+mx*.6), sa=Math.sin(ang+mx*.6), cb=Math.cos(.35+my*.4), sb=Math.sin(.35+my*.4);
-    for(const p of pts){
-      let x=p.x*ca - p.z*sa, z=p.x*sa + p.z*ca, y=p.y*cb - z*sb; z=p.y*sb + z*cb;
-      const persp = 2.6/(2.6+z+1.2); if(persp<=0) continue;
-      const px=cx + x*esc*persp, py=cy + y*esc*persp;
-      if(px<-5||px>W+5||py<-5||py>H+5) continue;
-      const brilho = p.a * (0.55+0.45*Math.sin(t*.0015+p.t)) * Math.min(1,persp);
-      const s = Math.max(.8, 2.2*persp);
-      ctx.fillStyle = `rgba(${p.c},${brilho.toFixed(3)})`;
-      ctx.fillRect(px,py,s,s);
+    const tt=t*.0015;
+    for(let g=0; g<grupos.length; g++){
+      ctx.fillStyle = estilos[g];
+      const arr=grupos[g];
+      for(let k=0;k<arr.length;k++){
+        const p=arr[k];
+        let x=p.x*ca - p.z*sa, z=p.x*sa + p.z*ca; const y=p.y*cb - z*sb; z=p.y*sb + z*cb;
+        const persp = 2.6/(2.6+z+1.2); if(persp<=0) continue;
+        const px=cx + x*esc*persp, py=cy + y*esc*persp;
+        if(px<-5||px>W+5||py<-5||py>H+5) continue;
+        ctx.globalAlpha = p.a * (0.55+0.45*Math.sin(tt+p.t)) * (persp<1?persp:1);
+        const s = persp>.3636 ? 2.2*persp : .8;
+        ctx.fillRect(px,py,s,s);
+      }
     }
-    if(!reduz){ ang += .0016; }
+    if(!reduz) ang += .0016;
   }
-  function loop(t){ if(rodando) quadro(t||0); if(!reduz) requestAnimationFrame(loop); }
-  document.addEventListener("visibilitychange", ()=>{ rodando = document.visibilityState==="visible"; });
-  quadro(0); if(!reduz) requestAnimationFrame(loop);
+  function loop(t){
+    raf = 0;
+    if(!rodando) return;
+    raf = requestAnimationFrame(loop);
+    // 30 quadros/s no celular e enquanto a página está sendo rolada; 60 no computador parado
+    const intervalo = (movel || t-rolando < 180) ? 33 : 0;
+    if(t-ultimo < intervalo) return;
+    ultimo = t; quadro(t);
+  }
+  document.addEventListener("visibilitychange", ()=>{
+    rodando = document.visibilityState==="visible";
+    if(rodando && !reduz && !raf) raf=requestAnimationFrame(loop);
+  });
+  quadro(0); if(!reduz) raf=requestAnimationFrame(loop);
+
+  /* Pausa animações CSS que saíram da tela */
+  if("IntersectionObserver" in window){
+    const obs=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("pausa", !e.isIntersecting)), {rootMargin:"80px"});
+    document.querySelectorAll(".heroi,.fita-wrap,.manifesto").forEach(el=>obs.observe(el));
+  }
 
   /* Título com efeito de decodificação */
   const sinais = "[]/<>#_\\=+*;:¦";
@@ -573,7 +616,10 @@ details p{color:var(--dim);margin:10px 0 0}
   if(matchMedia("(pointer:fine)").matches && cur){
     let x=0,y=0,cx2=0,cy2=0;
     addEventListener("pointermove", e=>{ x=e.clientX; y=e.clientY; cur.classList.add("on"); dot.classList.add("on"); dot.style.transform=`translate(${x}px,${y}px)`; }, {passive:true});
-    (function seg(){ cx2+=(x-cx2)*.2; cy2+=(y-cy2)*.2; cur.style.transform=`translate(${cx2}px,${cy2}px)`; requestAnimationFrame(seg); })();
+    let segId=0;
+    function seg(){ cx2+=(x-cx2)*.2; cy2+=(y-cy2)*.2; cur.style.transform=`translate(${cx2}px,${cy2}px)`;
+      segId = (Math.abs(x-cx2)+Math.abs(y-cy2) > .3) ? requestAnimationFrame(seg) : 0; }
+    addEventListener("pointermove", ()=>{ if(!segId) segId=requestAnimationFrame(seg); }, {passive:true});
     document.addEventListener("pointerover", e=>{ cur.classList.toggle("ativo", !!e.target.closest("a,button,input,summary,.pack")); });
   }
 })();
