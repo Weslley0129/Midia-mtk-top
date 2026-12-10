@@ -298,6 +298,16 @@ details p{color:var(--dim);margin:10px 0 0}
 .pausa .fita-trilho,.pausa .gira,.pausa .gira2,.pausa #arrow,.pausa #rings,.pausa .badge1k,.pausa .glitch,.pausa .manifesto .rot::after{animation-play-state:paused}
 .protocolo,.sobre,.faq,.rodape{content-visibility:auto;contain-intrinsic-size:auto 640px}
 .grao{animation:none;inset:0}
+/* contenção de transbordo horizontal (celular) */
+html,body{overscroll-behavior-x:none}
+@media (max-width:760px),(pointer:coarse){html,body{touch-action:pan-y pinch-zoom}}
+.heroi,.closing{overflow-x:clip;overflow-clip-margin:var(--pad)}
+@media (max-width:760px){
+  .topo{grid-template-columns:minmax(0,1fr) auto;background:linear-gradient(rgba(7,7,7,.94) 60%,rgba(7,7,7,0))}
+  h1.gigante{font-size:7.3vw}
+  .closing p{font-size:7vw}
+  .closing p span{margin-left:3vw}
+}
 @media (max-width:760px),(pointer:coarse){
   .redes li,.etapas li::before{transition:none}
   h1.gigante .linha{text-shadow:0 0 14px var(--roxo-glow)}
