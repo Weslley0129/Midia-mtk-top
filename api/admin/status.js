@@ -2,7 +2,7 @@ import { autorizado, ler, salvar, STATUS } from "../_lib.js";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  if (!autorizado(req)) return res.status(401).json({ erro: "Senha incorreta" });
+  if (!(await autorizado(req))) return res.status(401).json({ erro: "Senha incorreta" });
   if (req.method !== "POST") return res.status(405).json({ erro: "Use POST" });
   try {
     const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};

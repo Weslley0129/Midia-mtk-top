@@ -130,6 +130,27 @@ h2.sec{margin:26px 0 12px}
 .btn-ig{background:linear-gradient(90deg,#833ab4,#e1306c);border-color:transparent;color:#fff}
 .btn-wa2{background:#25c45f;border-color:#25c45f;color:#fff}
 .ab-vazio{color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:16px}
+/* Aparelhos com acesso */
+.aparelhos{margin-top:22px}
+.ap-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ap{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;min-width:0}
+.ap.atual{border-color:var(--cyan)}
+.ap-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ap-top b{font-size:1rem;overflow-wrap:anywhere}
+.ap-tag{font-size:.72rem;border-radius:99px;padding:2px 8px;background:rgba(41,211,255,.15);color:var(--cyan);font-weight:700;white-space:nowrap}
+.ap-info{color:var(--muted);font-size:.86rem}
+.ap-barra{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.ap-trava{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:.9rem}
+.ap-trava.on{border-color:#f5b83d}
+.ap-trava b{color:#f5b83d}
+.ap-h3{margin:22px 0 4px;font-size:1rem}
+.ap-hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ap-hist li{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.88rem}
+.ap-hist li b{overflow-wrap:anywhere}
+.ap-hist .m{color:var(--muted);font-size:.82rem}
+.ap-hist .st{font-size:.72rem;border-radius:99px;padding:2px 8px;white-space:nowrap;font-weight:700}
+.st.rem{background:rgba(255,255,255,.08);color:var(--muted)}
+.st.blq{background:rgba(255,90,90,.15);color:#ff7a7a}
 /* App no celular */
 body{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
 .lembrar{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.9rem}
@@ -233,6 +254,17 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(60px + env(saf
       <div class="ab-lista" id="abLista"></div>
     </section>
 
+    <section class="aparelhos" aria-label="Aparelhos com acesso">
+      <div class="ac-head"><h2>Aparelhos com acesso <i class="muted" id="apQtd"></i></h2></div>
+      <p class="ab-sub">Cada celular ou computador que entrou no painel aparece aqui. Remova os que não devem mais ter acesso.</p>
+      <div class="ap-trava" id="apTrava"></div>
+      <div class="ap-barra"><button class="btn" type="button" id="apOutros">Remover todos os outros aparelhos</button></div>
+      <div class="ap-lista" id="apLista"></div>
+      <h3 class="ap-h3">Removidos e bloqueados</h3>
+      <p class="ab-sub">Aparelhos que perderam o acesso ou tentaram entrar sem permissão.</p>
+      <ul class="ap-hist" id="apHist"></ul>
+    </section>
+
     <h2 class="sec">Vendas</h2>
     <div class="kpis">
       <div class="kpi hl"><span>Faturamento confirmado</span><b id="kFat">R$ 0,00</b><em id="kFatQ">0 vendas pagas</em></div>
@@ -271,14 +303,27 @@ const num = v => Number(v||0).toLocaleString("pt-BR");
 const $ = id => document.getElementById(id);
 let senha = "", pedidos = [], filtro = "todos", vistos = new Set(), primeiraCarga = true;
 
-function lerSenha(){ try{ return localStorage.getItem("adm") || sessionStorage.getItem("adm") || "" }catch(_){ return "" } }
-function guardarSenha(s){ try{ localStorage.removeItem("adm"); sessionStorage.removeItem("adm"); if(s){ ($("lembrar").checked?localStorage:sessionStorage).setItem("adm",s) } }catch(_){} }
+// Cada aparelho guarda um token próprio (nunca a senha). Remove a senha antiga que versões anteriores guardavam.
+try{ localStorage.removeItem("adm"); sessionStorage.removeItem("adm"); }catch(_){}
+let modoSenha=false;
+function lerSenha(){ try{ return localStorage.getItem("admtok") || sessionStorage.getItem("admtok") || "" }catch(_){ return "" } }
+function guardarSenha(s){ try{ localStorage.removeItem("admtok"); sessionStorage.removeItem("admtok"); if(s){ ($("lembrar").checked?localStorage:sessionStorage).setItem("admtok",s) } }catch(_){} }
+async function infoAparelho(){
+  const ua=navigator.userAgent, d=navigator.userAgentData;
+  let modelo="", sistema="";
+  try{ if(d&&d.getHighEntropyValues){ const v=await d.getHighEntropyValues(["model","platformVersion"]); modelo=v.model||""; sistema=(d.platform||"")+(v.platformVersion?" "+v.platformVersion.split(".")[0]:""); } }catch(_){}
+  if(!modelo){ const m=ua.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/); if(m && m[1]!=="K") modelo=m[1]; }
+  if(!modelo){ modelo=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":/Macintosh/.test(ua)?"Mac":/Windows/.test(ua)?"Computador Windows":/Android/.test(ua)?"Android":/Linux/.test(ua)?"Computador Linux":""; }
+  if(!sistema){ sistema=/Android/.test(ua)?"Android":/iPhone|iPad/.test(ua)?"iOS":/Windows/.test(ua)?"Windows":/Mac/.test(ua)?"macOS":""; }
+  const navegador=/EdgA?\//.test(ua)?"Edge":/SamsungBrowser/.test(ua)?"Samsung Internet":/OPR\//.test(ua)?"Opera":/Firefox|FxiOS/.test(ua)?"Firefox":/CriOS|Chrome/.test(ua)?"Chrome":/Safari/.test(ua)?"Safari":"Navegador";
+  return { modelo, sistema, navegador, app: matchMedia("(display-mode: standalone)").matches || !!navigator.standalone };
+}
 function toast(t){ const el=$("toast"); el.textContent=t; el.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>el.hidden=true,2400) }
 
 async function api(path, opts={}){
-  const r = await fetch(path,{...opts,headers:{"Content-Type":"application/json","x-admin-senha":senha,...(opts.headers||{})}});
+  const r = await fetch(path,{...opts,headers:{"Content-Type":"application/json",...(modoSenha?{"x-admin-senha":senha}:{"x-admin-token":senha}),...(opts.headers||{})}});
   const j = await r.json().catch(()=>({}));
-  if(r.status===401){ sair("Senha incorreta."); throw new Error("401") }
+  if(r.status===401){ sair("Este aparelho foi desconectado. Entre de novo com a senha."); throw new Error("401") }
   if(!r.ok) throw new Error(j.erro||"Erro "+r.status);
   return j;
 }
@@ -462,19 +507,65 @@ $("abLista").addEventListener("click",async e=>{
 });
 
 let timer, timerAc;
-function entrar(){ $("loginBox").hidden=true; $("app").hidden=false; carregar(); carregarAcessos(); carregarAbandonos(); clearInterval(timer); clearInterval(timerAc); timer=setInterval(()=>{ carregar(); carregarAbandonos(); },30000); timerAc=setInterval(carregarAcessos,10000) }
+function entrar(){ $("loginBox").hidden=true; $("app").hidden=false; carregar(); carregarAcessos(); carregarAbandonos(); carregarAparelhos(); clearInterval(timer); clearInterval(timerAc); timer=setInterval(()=>{ carregar(); carregarAbandonos(); carregarAparelhos(); },30000); timerAc=setInterval(carregarAcessos,10000) }
 function sair(msg){ senha=""; guardarSenha(""); clearInterval(timer); clearInterval(timerAc); $("app").hidden=true; $("loginBox").hidden=false; vistos.clear(); primeiraCarga=true;
   if(msg){ $("loginErr").textContent=msg; $("loginErr").hidden=false } }
 
 $("loginBox").addEventListener("submit", async e=>{
-  e.preventDefault(); senha = $("senha").value; $("loginErr").hidden = true;
-  try{ await api("/api/admin/pedidos"); guardarSenha(senha); entrar() }catch(err){ if(err.message!=="401"){ $("loginErr").textContent="Erro: "+err.message; $("loginErr").hidden=false } }
+  e.preventDefault(); $("loginErr").hidden = true;
+  const btn=e.submitter||$("loginBox").querySelector("button[type=submit]"); if(btn) btn.disabled=true;
+  try{
+    const r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({senha:$("senha").value,aparelho:await infoAparelho()})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(j.erro||("Erro "+r.status));
+    if(j.modo==="senha"){ modoSenha=true; senha=$("senha").value; } else { modoSenha=false; senha=j.token; guardarSenha(senha); }
+    $("senha").value=""; entrar();
+  }catch(err){ $("loginErr").textContent=err.message; $("loginErr").hidden=false }
+  finally{ if(btn) btn.disabled=false }
 });
 $("chips").addEventListener("click", e=>{ const b=e.target.closest("[data-f]"); if(b){ filtro=b.dataset.f; render() } });
 $("busca").addEventListener("input", ()=>render());
 $("btnAtualizar").addEventListener("click", carregar);
 $("btnCsv").addEventListener("click", csv);
-$("btnSair").addEventListener("click", ()=>sair());
+$("btnSair").addEventListener("click", async ()=>{ try{ if(senha&&!modoSenha) await fetch("/api/admin/aparelhos",{method:"POST",headers:{"Content-Type":"application/json","x-admin-token":senha},body:JSON.stringify({acao:"sair"})}); }catch(_){} sair(); });
+
+/* ---------- Aparelhos com acesso ---------- */
+let aparelhos=[], trava="", removidos=[], bloqueados=[];
+function quando(t){ if(!t) return "—"; const r=tempoRel(t); return r==="agora"?"agora":/\//.test(r)?"em "+r:"há "+r; }
+async function carregarAparelhos(){ try{ const j=await api("/api/admin/aparelhos"); aparelhos=j.lista||[]; trava=j.trava||""; removidos=j.removidos||[]; bloqueados=j.bloqueados||[]; renderAparelhos(j.semRedis); }catch(e){} }
+function renderAparelhos(semRedis){
+  if(semRedis){ $("apLista").innerHTML='<div class="ab-vazio">Controle de aparelhos indisponível: banco de dados não conectado.</div>'; $("apTrava").hidden=true; $("apOutros").hidden=true; return; }
+  $("apQtd").textContent="("+aparelhos.length+")";
+  const atual=aparelhos.find(a=>a.atual)||{};
+  const outros=aparelhos.length-(atual.id?1:0);
+  $("apOutros").hidden=!outros; $("apOutros").textContent= outros===1 ? "Remover o outro aparelho" : `Remover os outros ${outros} aparelhos`;
+  const t=$("apTrava"); t.hidden=false; t.classList.toggle("on",!!trava);
+  t.innerHTML = trava
+    ? `<span>🔒 Painel travado no modelo <b>${esc(trava)}</b>. Nenhum outro aparelho consegue entrar, mesmo com a senha.</span><button class="btn" type="button" data-ap="destravar">Destravar</button>`
+    : `<span>Trave o painel para que só <b>${esc(atual.modelo||"este aparelho")}</b> consiga entrar, mesmo que alguém tenha a senha.</span><button class="btn" type="button" data-ap="travar" ${atual.modelo?"":"disabled"}>Travar neste aparelho</button>`;
+  $("apLista").innerHTML = aparelhos.map(a=>`<div class="ap${a.atual?" atual":""}">
+      <div class="ap-top"><b>${esc(a.modelo||"Aparelho sem nome")}</b>${a.atual?'<span class="ap-tag">Este aparelho</span>':""}</div>
+      <div class="ap-info">${esc([a.sistema,a.navegador,a.app?"app instalado":"navegador"].filter(Boolean).join(" · "))}</div>
+      <div class="ap-info">Entrou ${quando(a.criado)}${a.cidade?" · "+esc(a.cidade):""} · último uso ${quando(a.ultimo)}</div>
+      ${a.atual?"":`<div class="ab-acoes"><button class="btn" type="button" data-ap="remover" data-id="${a.id}">Remover acesso</button></div>`}
+    </div>`).join("") || '<div class="ab-vazio">Nenhum aparelho conectado.</div>';
+  const desc=a=>esc([a.sistema,a.navegador,a.cidade].filter(Boolean).join(" · "));
+  const hist=[
+    ...bloqueados.map(a=>({t:a.ultimo,h:`<li><div><b>${esc(a.modelo||"Aparelho")}</b><div class="m">${desc(a)}</div><div class="m">${esc(a.motivo||"bloqueado")} · ${a.vezes>1?a.vezes+" tentativas · ":""}última ${quando(a.ultimo)}</div></div><span class="st blq">Bloqueado</span></li>`})),
+    ...removidos.map(a=>({t:a.removidoEm,h:`<li><div><b>${esc(a.modelo||"Aparelho")}</b><div class="m">${desc(a)}</div><div class="m">${esc(a.motivo||"removido")} ${quando(a.removidoEm)} · tinha entrado ${quando(a.criado)}</div></div><span class="st rem">Removido</span></li>`}))
+  ].sort((x,y)=>y.t-x.t).map(x=>x.h).join("");
+  $("apHist").innerHTML = hist || '<li class="m">Nenhum aparelho removido ou bloqueado ainda.</li>';
+}
+async function acaoAparelho(body){ const j=await api("/api/admin/aparelhos",{method:"POST",body:JSON.stringify(body)}); aparelhos=j.lista||[]; trava=j.trava||""; removidos=j.removidos||[]; bloqueados=j.bloqueados||[]; renderAparelhos(); }
+document.querySelector(".aparelhos").addEventListener("click", async e=>{
+  const b=e.target.closest("[data-ap],#apOutros"); if(!b) return;
+  const acao=b.id==="apOutros"?"remover-outros":b.dataset.ap;
+  if((acao==="remover"||acao==="remover-outros") && b.dataset.confirma!=="1"){ const txt=b.textContent; b.dataset.confirma="1"; b.textContent="Toque de novo para confirmar"; setTimeout(()=>{ if(b.isConnected){ b.dataset.confirma=""; b.textContent=txt; } },4000); return; }
+  b.disabled=true;
+  try{ await acaoAparelho({acao,id:b.dataset.id}); toast(acao==="travar"?"Painel travado neste aparelho":acao==="destravar"?"Painel destravado":"Acesso removido"); }
+  catch(err){ if(err.message!=="401"){ b.disabled=false; toast("Não foi possível: "+err.message); } }
+  finally{ b.dataset.confirma=""; }
+});
 
 /* ---------- App instalável ---------- */
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("/sw.js").catch(()=>{}); }

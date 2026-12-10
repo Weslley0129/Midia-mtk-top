@@ -63,11 +63,54 @@ export async function listarTodos() {
   return pedidos.filter(Boolean).sort((a, b) => (a.criadoEm < b.criadoEm ? 1 : -1));
 }
 
-export function autorizado(req) {
+// ---------- Acesso ao painel: uma sessão por aparelho ----------
+export const hashToken = (t) => crypto.createHash("sha256").update(String(t)).digest("hex");
+
+export function senhaConfere(enviada) {
   const senha = process.env.ADMIN_PASSWORD || "";
-  const enviada = String(req.headers["x-admin-senha"] || "");
+  enviada = String(enviada || "");
   if (!senha || enviada.length !== senha.length) return false;
   return crypto.timingSafeEqual(Buffer.from(enviada), Buffer.from(senha));
+}
+
+// Descreve o aparelho a partir dos cabeçalhos (o Chrome envia o modelo quando o painel pede via Accept-CH)
+export function aparelhoDosCabecalhos(req) {
+  const h = req.headers, ua = String(h["user-agent"] || "");
+  const tira = (v) => String(v || "").replace(/^"|"$/g, "");
+  let modelo = tira(h["sec-ch-ua-model"]);
+  if (!modelo) { const m = ua.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/); if (m && m[1] !== "K") modelo = m[1]; }
+  if (!modelo) modelo = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Macintosh/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Computador Windows" : /Android/.test(ua) ? "Android (modelo oculto)" : /Linux/.test(ua) ? "Computador Linux" : "Desconhecido";
+  const sistema = /Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iOS" : /Windows/.test(ua) ? "Windows" : /Mac/.test(ua) ? "macOS" : "";
+  const navegador = /EdgA?\//.test(ua) ? "Edge" : /SamsungBrowser/.test(ua) ? "Samsung Internet" : /OPR\//.test(ua) ? "Opera" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /CriOS|Chrome/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "Navegador";
+  let cidade = ""; try { cidade = decodeURIComponent(String(h["x-vercel-ip-city"] || "")).slice(0, 40); } catch (_) {}
+  return { modelo: limpar(modelo, 60), sistema, navegador, cidade, ua: ua.slice(0, 300) };
+}
+
+// Com Redis: só vale o token de um aparelho que fez login e não foi removido.
+// Quem ainda manda a senha do jeito antigo é barrado e fica registrado como "bloqueado".
+// Sem Redis (modo reserva): continua valendo a senha no cabeçalho.
+export async function autorizado(req) {
+  if (!temRedis()) return senhaConfere(req.headers["x-admin-senha"]);
+  const tok = String(req.headers["x-admin-token"] || "");
+  if (/^[a-f0-9]{64}$/.test(tok)) {
+    const h = hashToken(tok);
+    if (await redis("SISMEMBER", "sessoes", h)) {
+      await redis("HSET", "sess:" + h, "ultimo", Date.now());
+      req.sessao = h;
+      return true;
+    }
+  } else if (senhaConfere(req.headers["x-admin-senha"])) {
+    try {
+      const a = aparelhoDosCabecalhos(req);
+      const chave = hashToken(a.ua + a.modelo).slice(0, 12);
+      const antes = JSON.parse((await redis("HGET", "bloqueados", chave)) || "{}");
+      await redis("HSET", "bloqueados", chave, JSON.stringify({
+        modelo: a.modelo, sistema: a.sistema, navegador: a.navegador, cidade: a.cidade,
+        motivo: "versão antiga do painel", vezes: (antes.vezes || 0) + 1, ultimo: Date.now(), primeiro: antes.primeiro || Date.now(),
+      }));
+    } catch (e) { console.error(e); }
+  }
+  return false;
 }
 
 export function novoId() {

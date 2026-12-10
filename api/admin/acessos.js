@@ -3,7 +3,7 @@ import { temRedis, pipe, agoraSP } from "../_redis.js";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  if (!autorizado(req)) return res.status(401).json({ erro: "Senha incorreta" });
+  if (!(await autorizado(req))) return res.status(401).json({ erro: "Senha incorreta" });
   if (!temRedis()) return res.status(200).json({ ativo: false });
   try {
     const agora = Date.now();
