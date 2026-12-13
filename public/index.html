@@ -176,6 +176,31 @@ h2{font-family:var(--f-wide);font-stretch:125%;font-weight:800;text-transform:up
 .check{position:absolute;top:10px;right:10px;width:18px;height:18px;border:1px solid var(--line2);display:grid;place-items:center;font-size:.7rem;color:transparent}
 .pack[aria-pressed="true"] .check{background:var(--roxo);border-color:var(--roxo);color:#0b0010}
 
+/* ---------- quantidade personalizada ---------- */
+.custom{position:relative;display:grid;gap:14px;background:var(--panel);border:1px solid var(--line);padding:20px 18px 18px;transition:border-color .15s,box-shadow .15s}
+.custom.ativo{border-color:var(--roxo);box-shadow:0 0 0 1px var(--roxo),0 0 34px var(--roxo-glow),inset 0 0 40px rgba(182,43,255,.12)}
+.custom-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.custom-top b{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ciano);font-weight:500;text-shadow:0 0 8px rgba(62,230,255,.45)}
+.custom-top span{color:var(--dim);font-size:.82rem}
+.custom-linha{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:stretch}
+.cbtn{font:inherit;font-size:1.4rem;line-height:1;cursor:pointer;background:var(--field);color:var(--ink);border:1px solid var(--line2);min-height:52px}
+.cbtn:hover{border-color:var(--roxo-claro)}
+.custom-num{position:relative}
+.custom-num input{width:100%;height:100%;min-height:52px;background:var(--field);border:1px solid var(--line2);color:var(--ink);text-align:center;
+  font-family:var(--f-wide);font-stretch:125%;font-weight:900;font-size:clamp(1.3rem,4.6vw,1.8rem);font-variant-numeric:tabular-nums;padding:6px 8px;-moz-appearance:textfield;appearance:textfield;border-radius:0}
+.custom-num input::-webkit-outer-spin-button,.custom-num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.custom-num input:focus{outline:none;border-color:var(--roxo-claro);box-shadow:0 0 0 3px rgba(182,43,255,.25)}
+.custom input[type=range]{width:100%;accent-color:var(--roxo);height:28px;margin:0}
+.custom-chips{display:flex;flex-wrap:wrap;gap:6px}
+.custom-chips button{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.04em;cursor:pointer;background:transparent;color:var(--dim);border:1px solid var(--line2);padding:7px 10px}
+.custom-chips button:hover,.custom-chips button[aria-pressed="true"]{color:var(--ink);border-color:var(--roxo);background:rgba(182,43,255,.14)}
+.custom-preco{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;border-top:1px dashed var(--line2);padding-top:12px}
+.custom-preco span{color:var(--dim);font-size:.86rem;font-variant-numeric:tabular-nums}
+.custom-preco span b{color:var(--ink);font-weight:600}
+.custom-preco strong{font-stretch:125%;font-weight:800;font-size:1.6rem;color:var(--roxo-claro);text-shadow:0 0 16px var(--roxo-glow);font-variant-numeric:tabular-nums}
+.custom-aviso{color:#ffb4b4;font-size:.82rem;margin:-6px 0 0}
+.custom .btn{width:100%}
+
 form{display:grid;gap:16px;max-width:640px}
 .field{display:grid;gap:7px}
 label{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
@@ -303,7 +328,7 @@ html,body{overscroll-behavior-x:none}
 @media (max-width:760px),(pointer:coarse){html,body{touch-action:pan-y pinch-zoom}}
 .heroi,.closing{overflow-x:clip;overflow-clip-margin:var(--pad)}
 @media (max-width:760px){
-  .topo{grid-template-columns:minmax(0,1fr) auto;background:linear-gradient(rgba(7,7,7,.94) 60%,rgba(7,7,7,0))}
+  .topo{grid-template-columns:minmax(0,1fr) auto;background:rgba(7,7,7,.97);border-bottom:1px solid var(--line)}
   h1.gigante{font-size:7.3vw}
   .closing p{font-size:7vw}
   .closing p span{margin-left:3vw}
@@ -423,6 +448,20 @@ html,body{overscroll-behavior-x:none}
       <section class="step" id="passo-pacote">
         <div class="stephead"><span class="stepnum">PASSO 1/3</span><h2>Escolha a quantidade</h2></div>
         <div class="packs" id="packs" role="group" aria-label="Pacotes de seguidores"></div>
+
+        <div class="custom" id="custom" role="group" aria-labelledby="customTit">
+          <div class="custom-top"><b id="customTit">Ou escolha a quantidade exata</b><span>de 100 a 50.000 seguidores</span></div>
+          <div class="custom-linha">
+            <button type="button" class="cbtn" data-passo="-1" aria-label="Diminuir quantidade">−</button>
+            <div class="custom-num"><input id="qtdCustom" type="text" inputmode="numeric" autocomplete="off" value="2.000" aria-label="Quantidade de seguidores" aria-describedby="customAviso"></div>
+            <button type="button" class="cbtn" data-passo="1" aria-label="Aumentar quantidade">+</button>
+          </div>
+          <input type="range" id="qtdRange" min="0" max="1000" step="1" aria-label="Arraste para escolher a quantidade">
+          <div class="custom-chips" id="customChips" aria-label="Atalhos de quantidade"></div>
+          <p class="custom-aviso" id="customAviso" hidden></p>
+          <div class="custom-preco"><span>Equivale a <b id="customMil">R$ 0,00</b> por mil</span><strong id="customTotal">R$ 0,00</strong></div>
+          <button type="button" class="btn btn-main" id="usarCustom">Quero 2.000 seguidores →</button>
+        </div>
       </section>
 
       <section class="step" id="passo-dados">
@@ -651,11 +690,26 @@ const PACOTES = [
   { qtd: 1000, total: 89.00, destaque: "Mais escolhido" },
   { qtd: 5000, total: 249.00, destaque: "Melhor preço" }
 ];
+/* Quantidade personalizada: o preço segue a mesma curva dos pacotes (interpolação entre eles)
+   e acima de 5.000 mantém R$ 49,80 por mil. O servidor recalcula com a mesma regra. */
+const QTD_MIN = 100, QTD_MAX = 50000, QTD_PASSO = 100;
+function precoPara(q){
+  const pts = PACOTES.map(p=>[p.qtd,p.total]);
+  if(q<=pts[0][0]) return pts[0][1];
+  for(let i=1;i<pts.length;i++){
+    const [q0,v0]=pts[i-1],[q1,v1]=pts[i];
+    if(q<=q1) return Math.round((v0+(v1-v0)*(q-q0)/(q1-q0))*100)/100;
+  }
+  const [qu,vu]=pts[pts.length-1];
+  return Math.round((vu+(q-qu)*vu/qu)*100)/100;
+}
 /* ====================================== */
 
 const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const num = v => v.toLocaleString("pt-BR");
-let sel = 2;
+let sel = 2;              // índice do pacote, ou "c" para quantidade personalizada
+let qtdC = 2000;          // quantidade personalizada atual
+const escolha = () => sel==="c" ? { qtd: qtdC, total: precoPara(qtdC) } : PACOTES[sel];
 
 const packsEl = document.getElementById("packs");
 PACOTES.forEach((p,i)=>{
@@ -666,9 +720,45 @@ PACOTES.forEach((p,i)=>{
      <span class="qty">${num(p.qtd)}</span><span class="unit">seguidores</span>
      <span class="row"><span>Equivale a</span><span>${brl(p.total/p.qtd*1000)} por mil</span></span>
      <span class="total"><span>Total do pedido</span><b>${brl(p.total)}</b></span>`;
-  b.addEventListener("click",()=>{ sel=i; render(); const px=document.getElementById("passo-pix"); if(!px.hidden){ px.hidden=true; pedido=""; document.getElementById("passo-dados").scrollIntoView({behavior:"smooth"}); } });
+  b.addEventListener("click",()=>{ sel=i; render(); voltarAoPasso2(); });
   packsEl.appendChild(b);
 });
+function voltarAoPasso2(){ const px=document.getElementById("passo-pix"); if(!px.hidden){ px.hidden=true; pedido=""; document.getElementById("passo-dados").scrollIntoView({behavior:"smooth"}); } }
+
+/* --- Seletor de quantidade personalizada --- */
+const cInput=document.getElementById("qtdCustom"), cRange=document.getElementById("qtdRange"), cBox=document.getElementById("custom"), cAviso=document.getElementById("customAviso");
+const ATALHOS=[2000,3000,10000,20000];
+const paraRange = q => Math.round(Math.log(q/QTD_MIN)/Math.log(QTD_MAX/QTD_MIN)*1000);
+const doRange = r => Math.round(QTD_MIN*Math.pow(QTD_MAX/QTD_MIN, r/1000)/QTD_PASSO)*QTD_PASSO;
+const ajustar = q => Math.min(QTD_MAX, Math.max(QTD_MIN, Math.round(q/QTD_PASSO)*QTD_PASSO));
+const chipsEl=document.getElementById("customChips");
+ATALHOS.forEach(q=>{ const b=document.createElement("button"); b.type="button"; b.dataset.q=q; b.textContent=num(q); chipsEl.appendChild(b); });
+function definirCustom(q, origem){
+  qtdC=ajustar(q); sel="c";
+  if(origem!=="input") cInput.value=num(qtdC);
+  if(origem!=="range") cRange.value=paraRange(qtdC);
+  cAviso.hidden=true; render();
+}
+cInput.addEventListener("input",()=>{
+  const digitos=cInput.value.replace(/\D/g,"").slice(0,6);
+  const q=Number(digitos)||0;
+  cInput.value = digitos ? num(q) : "";
+  if(q>=QTD_MIN && q<=QTD_MAX){ qtdC=ajustar(q); sel="c"; cRange.value=paraRange(qtdC); cAviso.hidden=true; render(); }
+  else { cAviso.textContent = q>QTD_MAX ? "O máximo é 50.000 seguidores por pedido. Para mais, fale com a gente no WhatsApp." : "A quantidade mínima é 100 seguidores."; cAviso.hidden=!digitos; }
+});
+cInput.addEventListener("blur",()=>{ const q=Number(cInput.value.replace(/\D/g,""))||qtdC; definirCustom(q); });
+cInput.addEventListener("focus",()=>{ if(sel!=="c"){ sel="c"; render(); } });
+cRange.addEventListener("input",()=>definirCustom(doRange(Number(cRange.value)),"range"));
+cBox.addEventListener("click",e=>{
+  const pb=e.target.closest("[data-passo]"); if(pb){ const d=Number(pb.dataset.passo); const passo=qtdC>=10000?1000:100; definirCustom(qtdC+d*passo); return; }
+  const ch=e.target.closest("[data-q]"); if(ch){ definirCustom(Number(ch.dataset.q)); return; }
+});
+document.getElementById("usarCustom").addEventListener("click",()=>{
+  definirCustom(Number(cInput.value.replace(/\D/g,""))||qtdC); voltarAoPasso2();
+  document.getElementById("passo-dados").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  setTimeout(()=>{ const n=document.getElementById("nome"); if(!n.value) n.focus({preventScroll:true}); },450);
+});
+cRange.value=paraRange(qtdC);
 
 function perfilDe(v){
   v=(v||"").trim();
@@ -677,8 +767,14 @@ function perfilDe(v){
   return /^[A-Za-z0-9._]{1,30}$/.test(u)?u:"";
 }
 function render(){
-  const p=PACOTES[sel];
+  const p=escolha();
   [...packsEl.children].forEach((b,i)=>b.setAttribute("aria-pressed", i===sel));
+  cBox.classList.toggle("ativo", sel==="c");
+  const tc=precoPara(qtdC);
+  document.getElementById("customMil").textContent=brl(tc/qtdC*1000);
+  document.getElementById("customTotal").textContent=brl(tc);
+  document.getElementById("usarCustom").textContent=`Quero ${num(qtdC)} seguidores →`;
+  [...chipsEl.children].forEach(b=>b.setAttribute("aria-pressed", sel==="c" && Number(b.dataset.q)===qtdC));
   document.getElementById("sQtd").textContent=num(p.qtd)+" seguidores";
   document.getElementById("sMil").textContent=brl(p.total/p.qtd*1000);
   document.getElementById("sTotal").textContent=brl(p.total);
@@ -701,7 +797,7 @@ function brcode(valor,txid){
 
 let pedido="";
 function gerarPix(){
-  const p=PACOTES[sel];
+  const p=escolha();
   const nome=document.getElementById("nome").value.trim();
   const u=perfilDe(document.getElementById("insta").value);
   const fone=document.getElementById("fone").value.trim();
@@ -728,7 +824,7 @@ document.getElementById("form").addEventListener("submit",async e=>{
   err.hidden=true;
   const btn=e.submitter||document.querySelector("#form button[type=submit]");
   btn.disabled=true; const txt=btn.innerHTML; btn.textContent="Gerando seu pedido…";
-  const p=PACOTES[sel]; pedido="";
+  const p=escolha(); pedido="";
   try{
     const r=await fetch("/api/pedido",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({sid:pegarSid(),nome,instagram:u,whatsapp:document.getElementById("fone").value.trim(),qtd:p.qtd})});
@@ -765,13 +861,14 @@ function pegarSid(){
     const nome=document.getElementById("nome").value.trim();
     const u=perfilDe(document.getElementById("insta").value);
     if(nome.length<3 || !u) return;
-    const dados={sid:pegarSid(),nome,instagram:u,whatsapp:document.getElementById("fone").value.trim(),qtd:PACOTES[sel].qtd};
+    const dados={sid:pegarSid(),nome,instagram:u,whatsapp:document.getElementById("fone").value.trim(),qtd:escolha().qtd};
     const j=JSON.stringify(dados); if(j===ultimo) return; ultimo=j;
     try{ fetch("/api/rascunho",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:j}).catch(()=>{}); }catch(_){}
   }
   const agendar=()=>{ clearTimeout(t); t=setTimeout(salvarRascunho,1500); };
   ["nome","insta","fone"].forEach(id=>{ const el=document.getElementById(id); el.addEventListener("input",agendar); el.addEventListener("blur",salvarRascunho); });
   packsEl.addEventListener("click",agendar);
+  cBox.addEventListener("click",agendar); cBox.addEventListener("input",agendar);
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") salvarRascunho(); });
 })();
 

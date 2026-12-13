@@ -1,4 +1,4 @@
-import { PACOTES, salvar, novoId, limpar } from "./_lib.js";
+import { PACOTES, precoPara, qtdValida, salvar, novoId, limpar } from "./_lib.js";
 import { temRedis, pipe } from "./_redis.js";
 
 export default async function handler(req, res) {
@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     const qtd = Number(b.qtd);
     if (nome.length < 3) return res.status(400).json({ erro: "Nome inválido" });
     if (!/^[A-Za-z0-9._]{1,30}$/.test(instagram)) return res.status(400).json({ erro: "Instagram inválido" });
-    if (!PACOTES[qtd]) return res.status(400).json({ erro: "Pacote inválido" });
+    if (!qtdValida(qtd)) return res.status(400).json({ erro: "Quantidade inválida" });
 
     const pedido = {
       id: novoId(),
@@ -20,7 +20,8 @@ export default async function handler(req, res) {
       instagram,
       whatsapp,
       qtd,
-      valor: PACOTES[qtd],
+      valor: precoPara(qtd),
+      personalizado: !PACOTES[qtd],
       status: "aguardando",
       historico: [{ status: "aguardando", em: new Date().toISOString() }],
     };

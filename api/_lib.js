@@ -4,6 +4,20 @@ import { temRedis, redis, pipe } from "./_redis.js";
 
 // Preços oficiais (o servidor sempre recalcula o valor; não confia no navegador)
 export const PACOTES = { 100: 29.0, 500: 59.0, 1000: 89.0, 5000: 249.0 };
+// Quantidade personalizada: mesma regra do site (interpolação entre os pacotes; acima de 5.000, R$ 49,80/mil)
+export const QTD_MIN = 100, QTD_MAX = 50000, QTD_PASSO = 100;
+export function precoPara(q) {
+  const pts = Object.entries(PACOTES).map(([k, v]) => [Number(k), v]).sort((a, b) => a[0] - b[0]);
+  if (q <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) {
+    const [q0, v0] = pts[i - 1], [q1, v1] = pts[i];
+    if (q <= q1) return Math.round((v0 + (v1 - v0) * (q - q0) / (q1 - q0)) * 100) / 100;
+  }
+  const [qu, vu] = pts[pts.length - 1];
+  return Math.round((vu + (q - qu) * vu / qu) * 100) / 100;
+}
+export const qtdValida = (q) => Number.isInteger(q) && q >= QTD_MIN && q <= QTD_MAX && q % QTD_PASSO === 0;
+
 export const STATUS = ["aguardando", "pago", "em_entrega", "concluido", "cancelado"];
 
 const caminho = (id) => `pedidos/${id}.json`;
